@@ -1,5 +1,5 @@
 const pool = require('../config/db');
-
+const { formatInTimeZone } = require('date-fns-tz');
 // @desc    Mark employee attendance (check-in/check-out)
 // @route   POST /api/attendance
 // @access  Private (Employee only)
@@ -10,7 +10,7 @@ exports.markAttendance = async (req, res) => {
     return res.status(400).json({ message: 'Please provide employee ID and status' });
   }
 
-  const date = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+ const date = formatInTimeZone(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd');
 
   try {
     const [result] = await pool.query(
@@ -67,7 +67,7 @@ exports.getAttendance = async (req, res) => {
 // @route   GET /api/attendance/today
 // @access  Private (Admin/Employee)
 exports.getTodayAttendance = async (req, res) => {
-  const today = new Date().toISOString().split('T')[0];
+   const today = formatInTimeZone(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd');
   req.query.date = today; // Set date for getAttendance
   return exports.getAttendance(req, res);
 };
